@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comrade Net | Premium Campus Wi-Fi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        .bg-slate-900-tp { background-color: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 shadow-xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <span class="font-extrabold text-white text-2xl tracking-tight">
+                        COMRADE<span class="text-teal-400">NET</span>
+                    </span>
+                </div>
+                <div class="flex items-center space-x-3 bg-slate-800 px-4 py-2 rounded-full border border-slate-700">
+                    <i class="fas fa-wifi text-teal-400 animate-pulse"></i>
+                    <span id="mac-display" class="text-slate-200 text-sm font-medium font-mono">Scanning...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+                Premium Campus Wi-Fi
+            </h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+                Reliable, high-speed internet tailored for students. <br>
+                Choose a speed plan that fits your budget.
+            </p>
+        </div>
+    </header>
+
+    <!-- Packages Grid -->
+    <main class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+        <div id="packages-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Packages will be injected here by JS -->
+        </div>
+    </main>
+
+    <!-- Status Section (Hidden by default) -->
+    <section id="global-status" class="max-w-md mx-auto mb-12 px-4 hidden">
+        <div id="status-card" class="p-6 rounded-2xl border text-center">
+            <!-- Content injected by JS -->
+        </div>
+    </section>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900 bg-opacity-70 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 relative animate-fade-in">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors">
+                <i class="fas fa-times-circle text-2xl"></i>
+            </button>
+
+            <div id="modal-content" class="text-center mt-2">
+                <!-- Modal States Injected Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-slate-900 text-slate-400 py-10 text-center border-t border-slate-800">
+        <p class="text-sm">&copy; 2024 Comrade Net. Engineered for Stability.</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let userMac = '00:00:00:00:00:00';
+        let selectedPkg = null;
+        let pollInterval = null;
+
+        // 1. Data Definitions
+        const packages = [
+            { id: 1, name: 'Quick Surf', amount: 10, duration: '1 Hour', speed: '2 Mbps', icon: 'fa-clock', color: 'slate', features: ['WhatsApp & Browsing', 'Speed capped at 2 Mbps'] },
+            { id: 2, name: 'Power Hour', amount: 20, duration: '1 Hour', speed: '5 Mbps', icon: 'fa-bolt', color: 'teal', features: ['YouTube HD Ready', 'Fast Downloads (5 Mbps)'] },
+            { id: 3, name: 'Daily Lite', amount: 30, duration: '24 Hours', speed: '2 Mbps', icon: 'fa-calendar-day', color: 'slate', features: ['Research & Socials', 'Reliable 2 Mbps speed'] },
+            { id: 4, name: 'Daily Pro', amount: 50, duration: '24 Hours', speed: '5 Mbps', icon: 'fa-bolt', color: 'gold', features: ['Gaming Low Ping', 'HD Streaming', '5 Mbps Speed'], bestValue: true },
+            { id: 5, name: 'Weekly Saver', amount: 150, duration: '7 Days', speed: '3 Mbps', icon: 'fa-calendar-week', color: 'slate', features: ['Assignments Mode', 'Consistent 3 Mbps'] },
+            { id: 6, name: 'Weekly Max', amount: 250, duration: '7 Days', speed: '6 Mbps', icon: 'fa-bolt', color: 'teal', features: ['Heavy Usage', 'Priority Traffic (6 Mbps)'] },
+            { id: 7, name: 'Monthly Sem', amount: 800, duration: '30 Days', speed: '4 Mbps', icon: 'fa-university', color: 'blue', features: ['Full Semester Access', 'Stable 4 Mbps'] }
+        ];
+
+        // 2. Initialization
+        window.onload = () => {
+            // Detect MAC
+            const params = new URLSearchParams(window.location.search);
+            userMac = params.get('mac') || '00:00:00:00:00:00';
+            document.getElementById('mac-display').innerText = userMac;
+
+            renderPackages();
+        };
+
+        function renderPackages() {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = packages.map(pkg => `
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border overflow-hidden flex flex-col relative ${pkg.bestValue ? 'border-teal-400 ring-1 ring-teal-400 md:-translate-y-2' : 'border-slate-200'}">
+                    ${pkg.bestValue ? '<div class="absolute top-0 right-0 bg-teal-500 text-xs font-bold px-3 py-1 text-white rounded-bl-lg z-10">BEST VALUE</div>' : ''}
+                    <div class="p-6 flex-grow">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${pkg.bestValue ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'}">
+                                ${pkg.name}
+                            </span>
+                            <i class="fas ${pkg.icon} text-slate-400"></i>
+                        </div>
+                        <div class="mb-4">
+                            <div class="text-3xl font-extrabold text-slate-900">KES ${pkg.amount}</div>
+                            <p class="text-slate-500 text-sm font-medium mt-1">${pkg.duration}</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-lg p-3 mb-6 border border-slate-100">
+                            <div class="flex items-center space-x-2 text-slate-700">
+                                <i class="fas fa-bolt text-sm ${pkg.amount >= 50 ? 'text-teal-500' : 'text-slate-400'}"></i>
+                                <span class="font-bold text-sm">Speed: ${pkg.speed}</span>
+                            </div>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            ${pkg.features.map(f => `
+                                <li class="flex items-start text-sm text-slate-600">
+                                    <i class="fas fa-check-circle text-teal-500 mr-2 mt-0.5"></i>
+                                    <span>${f}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    <div class="p-6 pt-0 mt-auto">
+                        <button onclick="openModal(${pkg.id})" class="w-full py-3 px-4 rounded-xl font-bold text-sm transition-colors shadow-sm ${pkg.bestValue ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-white text-slate-900 border border-slate-200 hover:bg-slate-50'}">
+                            Select Plan
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 3. Modal & Payment Logic
+        function openModal(id) {
+            selectedPkg = packages.find(p => p.id === id);
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+            renderModalState('IDLE');
+        }
+
+        function closeModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            clearInterval(pollInterval);
+        }
+
+        function renderModalState(state, data = {}) {
+            const content = document.getElementById('modal-content');
+            
+            if (state === 'IDLE') {
+                content.innerHTML = `
+                    <h3 class="text-xl font-bold text-slate-900">Confirm Purchase</h3>
+                    <div class="mt-6">
+                        <div class="bg-slate-50 p-4 rounded-xl mb-6">
+                            <p class="text-slate-500 text-sm mb-1">You are paying</p>
+                            <span class="font-extrabold text-3xl text-slate-900 block">KES ${selectedPkg.amount}</span>
+                            <span class="text-teal-600 text-xs font-bold uppercase tracking-wide">${selectedPkg.name} • ${selectedPkg.speed}</span>
+                        </div>
+                        <div class="text-left">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1 mb-1 block">M-Pesa Number</label>
+                            <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-teal-500 transition-all">
+                                <span class="bg-slate-100 px-3 py-3 text-slate-500 border-r border-slate-300"><i class="fas fa-phone"></i></span>
+                                <input type="tel" id="phone-input" placeholder="2547XXXXXXXX" class="w-full px-4 py-3 outline-none font-medium">
+                            </div>
+                        </div>
+                        <button onclick="initiatePayment()" class="mt-6 w-full bg-teal-600 text-white py-3.5 rounded-xl font-bold hover:bg-teal-700 transition shadow-lg shadow-teal-200">
+                            Pay with M-Pesa
+                        </button>
+                    </div>
+                `;
+            } else if (state === 'PROCESSING') {
+                content.innerHTML = `
+                    <div class="py-12 flex flex-col items-center">
+                        <i class="fas fa-circle-notch fa-spin text-4xl text-teal-600 mb-4"></i>
+                        <p class="text-slate-600 font-medium">Sending request to phone...</p>
+                    </div>
+                `;
+            } else if (state === 'POLLING') {
+                content.innerHTML = `
+                    <div class="mt-6 mb-4 flex flex-col items-center bg-yellow-50 p-6 rounded-xl border border-yellow-100">
+                        <div class="relative mb-4">
+                            <div class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></div>
+                            <i class="fas fa-mobile-alt relative text-3xl text-yellow-600"></i>
+                        </div>
+                        <p class="text-yellow-800 font-bold mb-1">Check your phone!</p>
+                        <p class="text-yellow-700 text-sm">Enter PIN to complete payment.</p>
+                    </div>
+                `;
+            } else if (state === 'SUCCESS') {
+                content.innerHTML = `
+                    <div class="mt-6 mb-2 flex flex-col items-center bg-green-50 p-6 rounded-xl border border-green-100">
+                        <i class="fas fa-check-circle text-4xl text-green-600 mb-3"></i>
+                        <p class="text-green-800 font-bold text-lg">Connected!</p>
+                        <p class="text-green-700 text-sm mt-1">Payment Received. You are now active.</p>
+                    </div>
+                `;
+            } else if (state === 'ERROR') {
+                content.innerHTML = `
+                    <div class="mt-6 mb-2 flex flex-col items-center bg-red-50 p-6 rounded-xl border border-red-100">
+                        <i class="fas fa-exclamation-circle text-4xl text-red-600 mb-3"></i>
+                        <p class="text-red-800 font-bold text-lg">Failed</p>
+                        <p class="text-red-700 text-sm mt-1">${data.msg || 'Transaction error'}</p>
+                        <button onclick="renderModalState('IDLE')" class="mt-4 text-sm text-teal-600 font-bold underline">Try Again</button>
+                    </div>
+                `;
+            }
+        }
+
+        async function initiatePayment() {
+            const phone = document.getElementById('phone-input').value;
+            if (!phone) return alert("Please enter phone number");
+
+            renderModalState('PROCESSING');
+
+            try {
+                const response = await fetch(`${API_URL}/pay`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phoneNumber: phone,
+                        amount: selectedPkg.amount,
+                        macAddress: userMac,
+                        packageType: selectedPkg.name
+                    })
+                });
+                const data = await response.json();
+
+                if (data.checkoutRequestID) {
+                    renderModalState('POLLING');
+                    startPolling(phone);
+                } else {
+                    renderModalState('ERROR', { msg: 'STK Push Failed' });
+                }
+            } catch (err) {
+                renderModalState('ERROR', { msg: 'Server connection error' });
+            }
+        }
+
+        function startPolling(phone) {
+            pollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`${API_URL}/status/${phone}`);
+                    const data = await res.json();
+
+                    if (data.status === 'COMPLETED') {
+                        clearInterval(pollInterval);
+                        renderModalState('SUCCESS');
+                    } else if (data.status === 'FAILED') {
+                        clearInterval(pollInterval);
+                        renderModalState('ERROR', { msg: 'Payment cancelled' });
+                    }
+                } catch (e) { console.error(e); }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

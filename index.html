@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egerton Hotspot | Comrade Connect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Egerton-ish Color Palette */
+        .bg-egerton-green { background-color: #006A4E; }
+        .text-egerton-green { color: #006A4E; }
+        .border-egerton-green { border-color: #006A4E; }
+        .bg-egerton-gold { background-color: #F2A900; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-egerton-green shadow-lg">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div>
+                        <a href="#" class="flex items-center py-4 px-2">
+                            <span class="font-bold text-white text-lg">COMRADE<span class="text-egerton-gold">CONNECT</span></span>
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span id="mac-display" class="py-2 px-2 font-medium text-gray-200 text-sm">Detecting Device...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="py-10 bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">
+                High-Speed Campus Wi-Fi
+            </h1>
+            <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                Affordable internet for assignments, research, and chill. Instant activation via M-Pesa.
+            </p>
+        </div>
+    </div>
+
+    <!-- Packages Section -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Package 1 -->
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden border-t-4 border-egerton-green transform hover:scale-105 transition duration-300">
+                <div class="p-8 text-center">
+                    <div class="uppercase tracking-wide text-sm text-egerton-green font-semibold">Quick Fix</div>
+                    <div class="mt-2 text-4xl font-extrabold text-gray-900">KES 10</div>
+                    <p class="mt-2 text-gray-500">1 Hour Access</p>
+                    <ul class="mt-6 text-sm text-gray-600 space-y-2">
+                        <li>unlimited bandwidth</li>
+                        <li>YouTube 1080p Ready</li>
+                    </ul>
+                    <button onclick="openModal(10, '1 Hour')" class="mt-8 w-full bg-egerton-green text-white py-3 px-4 rounded-md font-bold hover:bg-green-800">
+                        Select Plan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Package 2 (Highlighted) -->
+            <div class="bg-white rounded-lg shadow-2xl overflow-hidden border-t-4 border-egerton-gold transform scale-105 relative">
+                <div class="absolute top-0 right-0 bg-egerton-gold text-xs font-bold px-3 py-1 text-white rounded-bl-lg">BEST VALUE</div>
+                <div class="p-8 text-center">
+                    <div class="uppercase tracking-wide text-sm text-egerton-gold font-semibold">All Nighter</div>
+                    <div class="mt-2 text-5xl font-extrabold text-gray-900">KES 30</div>
+                    <p class="mt-2 text-gray-500">24 Hours Access</p>
+                    <ul class="mt-6 text-sm text-gray-600 space-y-2">
+                        <li>Unlimited bandwidth</li>
+                        <li>Gaming Low Ping</li>
+                        <li>No Device Limit</li>
+                    </ul>
+                    <button onclick="openModal(30, '24 Hours')" class="mt-8 w-full bg-gradient-to-r from-egerton-green to-green-700 text-white py-3 px-4 rounded-md font-bold hover:from-green-700 hover:to-green-900 shadow-lg">
+                        Select Plan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Package 3 -->
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden border-t-4 border-egerton-green transform hover:scale-105 transition duration-300">
+                <div class="p-8 text-center">
+                    <div class="uppercase tracking-wide text-sm text-egerton-green font-semibold">Weekly Grind</div>
+                    <div class="mt-2 text-4xl font-extrabold text-gray-900">KES 150</div>
+                    <p class="mt-2 text-gray-500">7 Days Access</p>
+                    <ul class="mt-6 text-sm text-gray-600 space-y-2">
+                        <li>Continuous Connectivity</li>
+                        <li>Priority Support</li>
+                    </ul>
+                    <button onclick="openModal(150, '1 Week')" class="mt-8 w-full bg-egerton-green text-white py-3 px-4 rounded-md font-bold hover:bg-green-800">
+                        Select Plan
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Status Area -->
+    <div class="max-w-md mx-auto mt-12 p-4 text-center">
+        <p class="text-sm text-gray-500">Already paid? <button onclick="checkStatus()" class="text-egerton-green font-bold underline">Check Status</button></p>
+        <div id="status-message" class="mt-4 hidden p-3 rounded-md"></div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden" style="backdrop-filter: blur(2px);">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Confirm Payment</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500 mb-4">
+                        Enter M-Pesa number to pay <span id="pay-amount" class="font-bold text-black"></span>
+                    </p>
+                    <input type="text" id="phone-input" placeholder="2547XXXXXXXX" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-egerton-green">
+                    <input type="hidden" id="selected-amount">
+                    <input type="hidden" id="selected-package">
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="pay-btn" onclick="initiatePayment()" class="px-4 py-2 bg-egerton-green text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        Pay with M-Pesa
+                    </button>
+                    <button onclick="closeModal()" class="mt-3 px-4 py-2 bg-gray-100 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-200 focus:outline-none">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 bg-gray-800 text-white py-8 text-center">
+        <p>&copy; 2024 Comrade Connect. Built by CS Team.</p>
+    </footer>
+
+    <script>
+        // 1. Grab MAC Address from URL (MikroTik puts it there if configured)
+        // URL format usually: http://portal.com?mac=XX:XX:XX:XX:XX:XX
+        const urlParams = new URLSearchParams(window.location.search);
+        let userMac = urlParams.get('mac');
+        
+        // Fallback for testing or if RouterOS isn't sending it
+        if (!userMac) {
+            userMac = "00:00:00:00:00:00"; // Default/Test
+            document.getElementById('mac-display').innerText = "Device not detected (Using Test MAC)";
+        } else {
+            document.getElementById('mac-display').innerText = `Device: ${userMac}`;
+        }
+
+        // Modal Logic
+        function openModal(amount, pkgName) {
+            document.getElementById('paymentModal').classList.remove('hidden');
+            document.getElementById('pay-amount').innerText = `KES ${amount}`;
+            document.getElementById('selected-amount').value = amount;
+            document.getElementById('selected-package').value = pkgName;
+            document.getElementById('modal-title').innerText = `Purchase ${pkgName} Package`;
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        // 2. Payment Logic
+        async function initiatePayment() {
+            const phone = document.getElementById('phone-input').value;
+            const amount = document.getElementById('selected-amount').value;
+            const pkg = document.getElementById('selected-package').value;
+            const btn = document.getElementById('pay-btn');
+
+            if (!phone) return alert("Please enter a phone number");
+
+            // UI Feedback
+            btn.innerText = "Sent to Phone...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/pay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phoneNumber: phone,
+                        amount: amount,
+                        macAddress: userMac,
+                        packageType: pkg
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.checkoutRequestID) {
+                    alert('STK Push sent! Enter your PIN on your phone.');
+                    closeModal();
+                    startPolling(phone);
+                } else {
+                    alert('Error sending request.');
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('System Error. Check console.');
+                btn.disabled = false;
+            }
+        }
+
+        // 3. Polling for Success
+        function startPolling(phone) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            statusDiv.classList.add('bg-yellow-100', 'text-yellow-700');
+            statusDiv.innerText = "Waiting for payment confirmation...";
+            statusDiv.classList.remove('hidden');
+
+            const interval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/status/${phone}`);
+                    const data = await res.json();
+
+                    if (data.status === 'COMPLETED') {
+                        clearInterval(interval);
+                        statusDiv.className = "bg-green-100 text-green-800 p-4 rounded-lg font-bold";
+                        statusDiv.innerHTML = "Payment Received! You are now connected. <br> <a href='http://logout.net' class='underline'>Click here if internet doesn't start automatically</a>";
+                        
+                        // Attempt to redirect to MikroTik login endpoint if needed, 
+                        // though API usually handles the "Active" status directly.
+                    } else if (data.status === 'FAILED') {
+                        clearInterval(interval);
+                        statusDiv.className = "bg-red-100 text-red-800 p-3 rounded-lg";
+                        statusDiv.innerText = "Payment Failed or Cancelled.";
+                    }
+                } catch (e) {
+                    console.error("Polling error", e);
+                }
+            }, 3000); // Check every 3 seconds
+        }
+    </script>
+</body>
+</html>
